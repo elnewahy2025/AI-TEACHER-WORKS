@@ -1,6 +1,9 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
+
+let dbInstance: NeonHttpDatabase<typeof schema> | undefined;
+let sqlInstance: NeonQueryFunction<false, false> | undefined;
 
 function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;
@@ -10,4 +13,17 @@ function getDatabaseUrl(): string {
   return url;
 }
 
-export const db = drizzle(neon(getDatabaseUrl()), { schema });
+export function getDb(): NeonHttpDatabase<typeof schema> {
+  if (dbInstance) return dbInstance;
+  sqlInstance = neon(getDatabaseUrl());
+  dbInstance = drizzle(sqlInstance, { schema });
+  return dbInstance;
+}
+
+export const db = new Proxy({} as NeonHttpDatabase<typeof schema>, {
+  get(_target, prop, receiver) {
+    const instance = getDb() as unknown as Record<PropertyKey, unknown>;
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
