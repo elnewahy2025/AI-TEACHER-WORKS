@@ -1,4 +1,5 @@
 import type { drive_v3 } from "googleapis";
+import { findDriveFolder } from "./find-folder";
 import { getDriveClient } from "./client";
 import { isDriveAuthError } from "./auth-error";
 
@@ -10,20 +11,8 @@ const CHILDREN = [
   "Lessons", "Templates", "Plans", "Images", "Videos", "Games", "Exams", "Classes", "Exports",
 ];
 
-async function findFolder(drive: DriveApi, name: string, parentId?: string): Promise<string | null> {
-  const parentClause = parentId ? `'${parentId}' in parents and ` : "";
-  const q = `${parentClause}mimeType='application/vnd.google-apps.folder' and name='${name}' and trashed=false`;
-  const res = await drive.files.list({
-    q,
-    fields: "files(id,name)",
-    spaces: "drive",
-    supportsAllDrives: false,
-  });
-  return res.data.files?.[0]?.id ?? null;
-}
-
 async function ensureFolder(drive: DriveApi, name: string, parentId?: string): Promise<string> {
-  const existing = await findFolder(drive, name, parentId);
+  const existing = await findDriveFolder(drive, name, parentId);
   if (existing) return existing;
   const res = await drive.files.create({
     requestBody: {

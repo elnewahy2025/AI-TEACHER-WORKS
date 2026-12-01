@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/setup", "/api/auth", "/api/setup", "/dev/ui"];
+const PUBLIC_PATHS = ["/setup", "/api/auth", "/api/setup"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,7 +13,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const complete = request.cookies.get("setup_completed")?.value === "1";
+  const complete = Boolean(request.cookies.get("setup_completed")?.value);
   if (!complete) {
     const url = request.nextUrl.clone();
     url.pathname = "/setup";

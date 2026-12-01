@@ -33,6 +33,7 @@ export async function POST(request: Request) {
     });
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("setup_completed", "1", { path: "/", httpOnly: false, sameSite: "lax" });
+  res.cookies.set("setup_completed", ws.id, { path: "/", httpOnly: false, sameSite: "lax" });
+  res.cookies.set("setup_workspace", ws.id, { path: "/", httpOnly: false, sameSite: "lax" });
   return res;
 }
