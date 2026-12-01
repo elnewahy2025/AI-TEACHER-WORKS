@@ -1,1 +1,1 @@
-export {};
+export { log } from "./log";
