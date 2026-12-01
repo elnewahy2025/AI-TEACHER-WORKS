@@ -2,6 +2,7 @@ import { db } from "@/lib/db/client";
 import { auditLog } from "@/lib/db/schema";
 
 type AuditInput = {
+  workspaceId: string;
   userId?: string | null;
   action: string;
   entity?: string | null;
@@ -18,10 +19,9 @@ function assertMetaSize(meta: Record<string, unknown>) {
   }
 }
 
-export async function log(input: AuditInput & { workspaceId: string }) {
+export async function log(input: AuditInput) {
   const meta = input.meta ?? {};
   assertMetaSize(meta);
-
   await db.insert(auditLog).values({
     workspaceId: input.workspaceId,
     userId: input.userId ?? null,

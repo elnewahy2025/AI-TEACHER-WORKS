@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { log } from "@/lib/audit";
 import { encrypt, maskSecret } from "@/lib/crypto";
 import { db } from "@/lib/db/client";
 import { appUsers, connections, workspaces } from "@/lib/db/schema";
@@ -35,7 +36,7 @@ export async function saveGoogleConnection(email: string, refreshToken: string) 
 
   const secretCiphertext = encrypt(refreshToken);
   const secretHint = maskSecret(refreshToken);
-  await db
+  const [conn] = await db
     .insert(connections)
     .values({
       workspaceId: workspace.id,
@@ -56,5 +57,15 @@ export async function saveGoogleConnection(email: string, refreshToken: string) 
         status: "connected",
         lastCheckedAt: new Date(),
       },
-    });
+    })
+    .returning({ id: connections.id });
+
+  await log({
+    workspaceId: workspace.id,
+    userId: user.id,
+    action: "connection.connected",
+    entity: "connections",
+    entityId: conn.id,
+    meta: { kind: "google_drive", provider: "google" },
+  }).catch(() => undefined);
 }
