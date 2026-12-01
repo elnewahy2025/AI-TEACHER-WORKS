@@ -17,6 +17,7 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "next": "14.2.15",
+    "next-auth": "^5.0.0-beta.32",
     "react": "^18",
     "react-dom": "^18"
   },
