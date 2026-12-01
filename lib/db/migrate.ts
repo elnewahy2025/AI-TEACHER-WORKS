@@ -6,8 +6,10 @@ import { migrate } from "drizzle-orm/neon-http/migrator";
 config({ path: ".env.local" });
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not configured");
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("DATABASE_URL_UNPOOLED or DATABASE_URL is not configured");
+  }
 
   const db = drizzle(neon(url));
   await migrate(db, { migrationsFolder: "./drizzle" });

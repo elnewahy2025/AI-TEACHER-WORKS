@@ -7,6 +7,8 @@ import { saveGoogleConnection } from "./save-google-connection";
 export const authConfig: NextAuthConfig = {
   providers: [
     Google({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       authorization: {
         params: {
           scope: "openid email profile https://www.googleapis.com/auth/drive.file",

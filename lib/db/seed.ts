@@ -9,7 +9,7 @@ config({ path: ".env.local" });
 const WORKSPACE_NAME = "AI Teacher Hub";
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED;
   const allowedEmail = process.env.ALLOWED_EMAIL?.trim().toLowerCase();
   if (!url) throw new Error("DATABASE_URL is not configured");
   if (!allowedEmail) throw new Error("ALLOWED_EMAIL is not configured");

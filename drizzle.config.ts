@@ -3,7 +3,12 @@ import { defineConfig } from "drizzle-kit";
 
 config({ path: ".env.local" });
 
-const databaseUrl = process.env.DATABASE_URL ?? "postgresql://user:pass@localhost:5432/db";
+const databaseUrl =
+  process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL_UNPOOLED or DATABASE_URL is not configured");
+}
 
 export default defineConfig({
   schema: "./lib/db/schema.ts",
