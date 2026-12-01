@@ -10,6 +10,8 @@ export type GenerateInput = {
   input: string;
   files?: AiFile[];
   jsonSchema: Record<string, unknown>;
+  workspaceId?: string;
+  estimateMicros?: number;
 };
 
 export type AiUsage = {
